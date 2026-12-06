@@ -1,0 +1,45 @@
+# Upstream Open Agentic Web reference checkout (kept separate from repo history)
+references/agentic-web/
+
+# Local third-party visual inspiration (never commit copyrighted mockups)
+references/inspiration/
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node.js / frontend builds
+node_modules/
+dist/
+build/
+.next/
+.vite/
+coverage/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local databases and runtime state
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Logs and local benchmark artifacts
+logs/
+*.log
+npm-debug.log*
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

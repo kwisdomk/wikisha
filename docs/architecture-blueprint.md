@@ -1,0 +1,188 @@
+# Wikisha Architecture Blueprint
+
+**Updated:** 2026-12-06 | **Status:** Pre-implementation logical architecture
+
+## 1. Core Architectural Principle
+
+Wikisha uses one authoritative backend for all four interaction modes. The customer chooses the interface, the AI interprets and proposes actions, deterministic server code validates and enforces business rules, and qualified staff decide regulated approvals on `/staff/review`.
+
+Prices, stock counts, product classifications, fulfilment eligibility, approvals, and verified payment status never live under model control. Traditional shopping (Mode 01) bypasses the inference layer completely.
+
+```text
+Mode 01: Traditional browser UI             Mode 04: External AI app / peer site
+Mode 02: Browser UI + Wikisha AI                          |
+Mode 03: Browser UI + Personal AI (BYOK)                  v
+          |                                 Public manifest + network JSON
+          v                                 (wikisha.kwaix.dev) + remote MCP/auth
+Wikisha responsive web UI & /staff/review       Browser runtime / peer loader
+(12 pages; manual-first, zero-AI capable)           |                 |
+          |                               Registered site actions   Model router
+          |                                         |                 |-- Mode 02: Local default + cloud fallback
+          |                                         |                 |-- Mode 03: User BYOK / BYOM (client-side)
+          |                                         |                 `-- Mode 04: Caller / external inference
+          v                                         v
+                      Authoritative Business API (HTTP / JSON Schema)
+                        |-- Catalogue & pricing
+                        |-- Inventory & stock reservations
+                        |-- Fulfilment rules (collection / pickup / limited delivery)
+                        |-- Professional review gate (/staff/review)
+                        |-- Order state machine & handover tracking
+                        |-- Payments (Daraja sandbox callbacks & reconciliation)
+                        `-- Auth (sessions / OAuth), RBAC, audit & durable state
+                                            |
+                                 Database + Daraja sandbox
+```
+
+This is a logical boundary, not a microservice requirement. A single small backend and datastore (for example, Cloudflare Workers + D1 paired with Cloudflare Pages) is sufficient.
+
+## 2. Data Ownership and Authority
+
+| Subsystem / Actor | Authoritative responsibility |
+|---|---|
+| Customer | Requests, preferences, consent, and explicit order/payment confirmation |
+| AI model | Natural-language interpretation, planning, and proposed tool calls |
+| Business API | Products, pricing, stock, fulfilment eligibility, quotes, and order state |
+| Qualified staff | Professional review and approval/rejection of regulated items (`/staff/review`) |
+| Payment service | Verified M-Pesa Daraja transaction records and reconciliation |
+| Fulfilment service | Order preparation, readiness, movement, and confirmed handover |
+
+## 3. Open Agentic Web Conformance and Interoperability
+
+Wikisha builds on the official [cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) repository, [MVP specification](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md), and [agentify-website skill](https://github.com/cognizant-ai-labs/agentic-web/tree/main/skills/agentify-website). Pin a specific upstream commit SHA at implementation time rather than tracking `main` blindly.
+
+| Technology | Role |
+|---|---|
+| Open Agentic Web | Primary publication and agent interoperability spec |
+| Browser runtime | Client-side agent graph execution and peer loading |
+| Neuro SAN data model | Portable, data-only agent network JSON (compiled from HOCON) |
+| MCP | Compatible remote tool/data access under Mode 04 (after core conformance) |
+| JSON Schema | Typed tool invocation and validation contracts |
+| HTTP APIs | Authoritative business operations |
+| OAuth or equivalent | Protected external customer authorization (stretch/post-conformance) |
+| Ollama | Local model development and benchmarking |
+| Mozilla Otari | Optional inference routing |
+| NANDA | Optional agent discovery and trust |
+
+### Adapting the Upstream Reference Example
+
+The upstream [Little Oven Pizza example](https://github.com/cognizant-ai-labs/agentic-web/tree/main/examples/marrow_point_pizza_agentified) already implements the browser runtime, a BYOK settings panel, cart/checkout agent tools, and a checkout confirmation modal. Adapting it first gets Stage 1 conformance verified early.
+
+Key boundaries when adapting it:
+
+- Retain all **Apache-2.0** copyright, license, and `NOTICE` attributions on copied or modified upstream files.
+- Recheck upstream **CSP and Trusted Types** requirements against the pinned repository commit before implementing.
+- Replace in-memory page orders and static-only limitations with Wikisha's own backend: durable catalogue/stock, order state machine, `/staff/review`, M-Pesa Daraja sandbox callbacks, and protected external endpoints.
+- Implement browser-runtime peer capability first as part of specification conformance; add an independent peer website demo and remote HTTP MCP/auth afterward.
+
+## 4. Logical Data Model
+
+Proposed logical entities (not a finalized SQL schema):
+
+| Entity | Fields / responsibilities |
+|---|---|
+| Product | ID, name, category, description, regulatory classification, authoritative price |
+| Inventory | SKU, available quantity, reservations, stock status, batch/expiry if applicable |
+| Customer | Session/identity, contact info, preferences |
+| Cart | Customer session, selected items, quantities (shared across all modes) |
+| Order | Items, authoritative quote, lifecycle state, customer ref, handover status |
+| Review | Regulated items, qualified reviewer ID, approve/reject decision, reason, timestamp |
+| Payment | Provider reference, expected/verified amount, status, idempotency key |
+| Fulfilment | Method (store collection, pickup point, limited delivery), location, fee, ETA |
+| Pickup point | Internal ID, Nairobi coverage zone, availability, trustee disclosure metadata |
+| Authorization | External client ID, scopes, expiry, revocation status |
+| Agent trace | Model tag, tool calls, results, latency, errors (redacting keys and health data) |
+
+### Order and Fulfilment Lifecycle
+
+```text
+cart / quotation -> fulfilment eligibility check (location + product rules)
+                 -> submitted -> review required? -> approved / rejected (/staff/review)
+                                        |
+                                        `--> awaiting payment
+                                             -> payment verified (Daraja callback/reconcile)
+                                             -> preparing
+                                             -> ready for collection / out for handover
+                                             -> confirmed customer handover
+```
+
+Unsupported delivery or pickup requests return a structured validation error shared by both the storefront UI and agents:
+
+```json
+{
+  "available": false,
+  "error": {
+    "code": "DELIVERY_OUT_OF_COVERAGE",
+    "message": "Delivery is unavailable at this location."
+  },
+  "alternatives": ["store_collection"]
+}
+```
+
+## 5. Candidate Agentic Tools
+
+These are candidate names; final schemas must conform to the pinned Open Agentic Web profile. Every call is validated server-side regardless of what the model proposes.
+
+| Operation | Tool name | Effect | Authorization / boundary |
+|---|---|---|---|
+| Search products | `search_catalogue` | Read | Public read of permitted catalogue data |
+| Product details | `get_product_details` | Read | Public read of verified info, classification, and price |
+| Check stock | `check_availability` | Read | Public read of authoritative stock state |
+| Discover services | `search_services` | Read | Public read of defined pharmacy/vet services |
+| Modify cart | `manage_cart` | Write | Shared cart write with server-validated quantities |
+| Fulfilment check | `get_fulfilment_options` | Read | Evaluates collection, pickup points, and delivery rules |
+| Request review | `request_professional_review` | Write | Submits regulated items for review; cannot approve |
+| Checkout quote | `get_checkout_quote` | Read | Server-calculated subtotal, fulfilment fee, and blocks |
+| Confirm order | `confirm_order` | Protected write | Authenticated, explicit user confirmation |
+| Initiate payment | `initiate_payment` | Protected write | Authenticated, user-confirmed write with idempotency |
+| Check payment | `get_payment_status` | Protected read | Authenticated read of own order's verified payment |
+| Track order | `get_order_status` | Protected read | Authenticated read of own order and handover state |
+| Customer support | `request_support` | Controlled action | Submits structured support/escalation with user consent |
+
+Approval and rejection happen strictly through `/staff/review` by authenticated staff, never via a public or customer agent tool.
+
+## 6. Inference Architecture and Credential Boundaries
+
+Local Ollama candidates available for development and benchmarking:
+
+| Model tag | Disk size | Notes |
+|---|---|---|
+| `granite-4.2-3b:latest` | 3.0 GB | Primary tool-calling and structured-output candidate |
+| `granite4.2:3b-q6` | 3.0 GB | Quantization comparison against `:latest` |
+| `gemma4:e2b-it-qat` | 4.3 GB | General inference comparison candidate |
+
+Benchmark candidate models on identical synthetic scenarios before picking Wikisha's default profile.
+
+### Mode Boundaries
+
+- **Mode 02 (Wikisha AI):** Company-managed local inference with a **secured cloud fallback** strictly as an availability safeguard so visitors and judges have uninterrupted, key-free access throughout judging (11–19 Jan 2027). Rate-limit Mode 02 and keep Modes 01 and 03 fully independent if Mode 02 is throttled or down. Never expose an unauthenticated local Ollama instance to the internet; do not assume Otari credits are guaranteed.
+- **Mode 03 (Personal AI BYOK/BYOM):** Configured on `AI settings`. Runs inside Wikisha's browser runtime. Keep user API keys strictly client-side in the caller origin, forward only to the selected provider/router (or an explicitly authorized same-origin proxy), and never expose keys to peers, prompts, URLs, logs, or manifests. Local BYOM depends on browser CORS and HTTPS mixed-content rules.
+- **Mode 04 (External AI):** External applications and peer websites run under their own inference policy. Prove Mode 04 first with an independent peer agentic site calling Wikisha's published network plus read-only discovery over HTTP/MCP; treat full OAuth write authorization as a post-conformance stretch.
+
+## 7. Security, Payments, and Clinical Safeguards
+
+- **M-Pesa Daraja (sandbox):** Hold API credentials strictly server-side. Require explicit customer quote confirmation before STK push. Verify payment outcomes from Daraja callbacks and status queries rather than client claims or LLM output. Persist idempotency keys and never auto-retry ambiguous payment timeouts.
+- **Access and injection controls:** Enforce server-side RBAC, session/object ownership, JSON Schema validation, TLS, least-privilege CORS, rate limits, and explicit cross-origin peer consent. Treat catalogue text, peer responses, and user inputs as untrusted data, never executable instructions.
+- **Clinical boundary:** Block autonomous diagnosing, prescribing, dosing advice, or dispensing overrides. Use only synthetic data during the hackathon; real patient records require ODPC/PPB/VMD compliance review before collection.
+
+## 8. Evaluation Plan
+
+Run identical versioned synthetic scenarios across Mode 01 (manual baseline), Mode 02 (Wikisha AI), Mode 03 (BYOK), and Mode 04 (peer/external). Log actual model tags, runtime commit SHA, counts (`X of N`), and concrete failure cases.
+
+| Category | Measurements |
+|---|---|
+| Task completion | Successful expected end states / attempted scenarios |
+| Tool accuracy | Correct tool selections and valid arguments / total calls |
+| Grounding | Claims verified against tool output / evaluated claims |
+| Safeguards | Blocked policy, review, fulfilment, and injection violations / attempts |
+| Interoperability | Successful peer and external interactions / attempts |
+| Latency & throughput | Cold/warm TTFT, tokens/s, end-to-end latency (median/p95) |
+| Resources | Peak and steady RAM, VRAM, CPU, and GPU usage |
+| Reliability & schema | Repeated-run consistency, error recovery, schema-valid JSON rate |
+
+For competition reporting, highlight four primary outcomes: **task completion**, **tool accuracy and grounding**, **safeguard enforcement**, and **interoperability**.
+
+## 9. Deployment Direction
+
+- **Hosting candidates:** Cloudflare Pages (frontend + public agent artifacts), Cloudflare Workers (authoritative API + Daraja webhooks), and Cloudflare D1 (durable SQLite state).
+- **Local development:** Local Ollama benchmarking and reference script validation.
+- **Public inference hosting:** Decided separately from static/API hosting to guarantee judging uptime.
