@@ -41,6 +41,11 @@ Wikisha responsive web UI & /staff/review       Browser runtime / peer loader
 
 This is a logical boundary, not a microservice requirement. A single small backend and datastore (for example, Cloudflare Workers + D1 paired with Cloudflare Pages) is sufficient.
 
+### Frontend Topology (Hybrid SPA + Isolated Staff Page)
+
+- **Customer storefront (SPA with client-side routes):** Uses History API routing (`/`, `/shop`, `/product/:id`, `/services`, `/cart`, `/checkout`, `/orders`, `/ai-settings`, `/about`, `/support`) so the Open Agentic Web browser runtime, streaming agent responses, shared cart, and in-memory Mode 03 BYOK credentials persist across navigation without full-page reloads.
+- **Staff workspace (`/staff/review`):** Served as a separate, isolated authenticated HTML entry point with **no customer AI agent runtime mounted**, preventing storefront scripts or prompt injection from reaching regulated-item approval controls.
+
 ## 2. Data Ownership and Authority
 
 | Subsystem / Actor | Authoritative responsibility |
@@ -213,9 +218,25 @@ All four modes return consistent structured business and runtime error codes so 
 - **Access and injection controls:** Enforce server-side RBAC, session/object ownership, JSON Schema validation, TLS, least-privilege CORS, rate limits, and explicit cross-origin peer consent. Treat catalogue text, peer responses, and user inputs as untrusted data, never executable instructions. Published agent instructions are public and must never contain secrets.
 - **Clinical boundary:** Block autonomous diagnosing, prescribing, dosing advice, or dispensing overrides. Use only synthetic data during the hackathon; real patient records require ODPC/PPB/VMD compliance review before collection.
 
-## 8. Evaluation Plan
+## 8. Evaluation and Empirical Tuning Protocol
 
-Run identical versioned synthetic scenarios across Mode 01 (manual baseline), Mode 02 (Wikisha AI), Mode 03 (BYOK), and Mode 04 (peer/external). Log actual model tags, runtime commit SHA, counts (`X of N`), and concrete failure cases.
+Treat all numerical limits in Section 6 as placeholders until measured. Derive final Mode 02 and Mode 03 settings empirically rather than by guesswork:
+
+1. **Fix the test suite first:** Define 20 to 30 synthetic scenarios with explicit pass/fail assertions and lock pass thresholds before viewing results. Run each configuration 3 to 5 times to capture small-model variance, changing one variable at a time.
+2. **Tune in order:**
+   1. **Model:** Compare `granite-4.2-3b` and `gemma4:e2b-it-qat` on the same scenarios. Gate on correctness first (valid tool calls, valid arguments, grounded responses), then compare speed. Pick the smallest model that clears the correctness bar.
+   2. **Quantization:** Compare `granite4.2:3b-q6` against the default tag to measure any tool-calling accuracy gain versus VRAM and throughput cost.
+   3. **Context length:** Log actual request token counts (system prompt, tool schemas, site state, conversation history) and set the context limit to the measured worst case plus headroom.
+   4. **Sampling and structured output:** Keep temperature near `0` for tool calls and JSON outputs; enable schema-constrained structured outputs where supported by Ollama, testing higher temperature only for free-text replies.
+   5. **Loop and timeout limits:** Set iteration and tool-call caps to roughly 1.5x to 2x the longest observed passing run so runaway loops are caught without breaking legitimate workflows. Set execution timeouts from measured p95 latency across those iterations.
+   6. **Concurrency and rate limits:** Load-test simultaneous sessions to find where latency degrades, and rate-limit per visitor accordingly.
+3. **Practical local Ollama checks:**
+   - Configure context length explicitly rather than relying on version-dependent defaults.
+   - Inspect `ollama ps` while loaded to confirm the model stays fully on GPU; partial CPU offload sharply degrades latency, requiring a smaller context or smaller model.
+   - Remember that KV-cache memory scales with both context length and parallel requests; excessive parallelism on constrained VRAM can push layers off GPU.
+   - Keep the default model loaded between requests (`keep_alive`) to avoid visitor cold-start delays.
+4. **Benchmark on the real target:** Local development results only guide development. Re-run the exact same scenario suite on the actual public Mode 02 host and on the secured cloud fallback, and choose the final Mode 02 profile from those numbers. Mode 02 limits protect Wikisha's hosting; Mode 03 limits exist only to protect the backend API while giving user-funded models more headroom.
+5. **Report honestly:** Record exact model tag, quantization, context length, runtime commit SHA, `X of N` counts, and concrete failure cases across Mode 01 (manual baseline), Mode 02, Mode 03, and Mode 04.
 
 | Category | Measurements |
 |---|---|
@@ -225,7 +246,7 @@ Run identical versioned synthetic scenarios across Mode 01 (manual baseline), Mo
 | Safeguards | Blocked policy, review, fulfilment, and injection violations / attempts |
 | Interoperability | Successful peer and external interactions / attempts |
 | Latency & throughput | Cold/warm TTFT, tokens/s, end-to-end latency (median/p95) |
-| Resources | Peak and steady RAM, VRAM, CPU, and GPU usage |
+| Resources | Peak and steady RAM, VRAM, CPU, and GPU usage (including GPU/CPU split) |
 | Reliability & schema | Repeated-run consistency, error recovery, schema-valid JSON rate |
 
 For competition reporting, highlight four primary outcomes: **task completion**, **tool accuracy and grounding**, **safeguard enforcement**, and **interoperability**.

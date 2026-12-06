@@ -42,14 +42,14 @@ Keep `https://wikisha.kwaix.dev` and Mode 02 inference online through **Tue 19 J
 ### Week 1 (Dec 6–12): Conformance-First Vertical Slice
 - [ ] Clone and pin `cognizant-ai-labs/agentic-web` into `references/agentic-web`; record the commit SHA and check upstream CSP and Trusted Types requirements.
 - [ ] Run `examples/marrow_point_pizza_agentified` locally and confirm preliminary reference commands (`build_network.mjs --check`, `check_partner.mjs`).
-- [ ] Adapt the example into Wikisha (preserving Apache-2.0 headers and `NOTICE`), using muted lavender/black styling (`#D2CEE8`, `#E6E3F2`, `#161616`, `#FFFFFF`, `#205440`) and original/licensed assets.
+- [ ] Adapt the example into Wikisha as a client-side routed SPA storefront (preserving Apache-2.0 headers and `NOTICE`), using muted lavender/black styling (`#D2CEE8`, `#E6E3F2`, `#161616`, `#FFFFFF`, `#205440`) and original/licensed assets.
 - [ ] Load ~20 synthetic Nairobi pharmacy, OTC, personal care, supplement, refreshment, and agrovet items.
 - [ ] Pass available reference checks and deploy publicly to `https://wikisha.kwaix.dev`.
 
 ### Week 2 (Dec 13–19): Authoritative Small Backend
 - [ ] Stand up the backend API and datastore (candidate stack: Cloudflare Workers + D1 + Pages) for catalogue, pricing, and inventory.
 - [ ] Implement the durable order state machine (`cart` -> `submitted` -> `review` -> `awaiting payment` -> `verified` -> `preparing` -> `ready/handover`).
-- [ ] Build the authenticated `/staff/review` workspace to approve or reject regulated items server-side.
+- [ ] Build the authenticated `/staff/review` workspace as an isolated HTML page (no customer agent runtime mounted) to approve or reject regulated items server-side.
 - [ ] Wire M-Pesa Daraja sandbox STK push plus callback/status verification with idempotency keys.
 
 ### Week 3 (Dec 20–26): Agent Tools, BYOK, Fulfilment, and Safeguards
@@ -59,10 +59,10 @@ Keep `https://wikisha.kwaix.dev` and Mode 02 inference online through **Tue 19 J
 - [ ] Test grounding, prompt injection, unauthorized review bypass, altered client pricing, and unsupported delivery rejection.
 
 ### Week 4 (Dec 27–Jan 2): Mode 02 Hosting, Mode 04 Peer, and Benchmarks
-- [ ] Benchmark local Ollama models (`granite-4.2-3b`, `gemma4:e2b-it-qat`) on identical synthetic scenarios.
-- [ ] Deploy public Mode 02 inference with rate limiting and a secured cloud fallback; verify Modes 01 and 03 continue working if Mode 02 is offline.
+- [ ] Run the 20 to 30 fixed synthetic scenarios (3 to 5 runs per config, pre-set pass thresholds) locally on Ollama (`granite-4.2-3b`, `granite4.2:3b-q6`, `gemma4:e2b-it-qat`), tuning in order: model -> quantization -> measured context -> near-0 temperature/structured output -> 1.5–2x loop & p95 timeout limits -> concurrency (checking `ollama ps` for GPU offload).
+- [ ] Deploy public Mode 02 inference with rate limiting and a secured cloud fallback; re-run the same benchmark suite on the live Mode 02 host and cloud fallback to lock final limits, and verify Modes 01 and 03 stay unaffected if Mode 02 is offline.
 - [ ] Deploy an independent peer agentic website calling Wikisha's published network plus read-only discovery over HTTP/MCP (full OAuth external writes as stretch).
-- [ ] Run full evaluation suite and record verified `X of N` counts and performance metrics.
+- [ ] Publish verified `X of N` counts, config metadata, and concrete failure examples.
 
 ### Week 5 (Jan 3–8): Polish, Demo Video, and Submission
 - [ ] Polish responsive desktop/mobile UI, verify accessibility contrast, and test from a clean browser with no personal API keys.
