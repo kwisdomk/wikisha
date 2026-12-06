@@ -6,6 +6,12 @@
 
 Wikisha uses one authoritative backend for all four interaction modes. The customer chooses the interface, the AI interprets and proposes actions, deterministic server code validates and enforces business rules, and qualified staff decide regulated approvals on `/staff/review`.
 
+The system separates three independent policies:
+
+- **Inference policy:** Which model runs, hardware/provider resources, and execution budgets (primarily differs between Modes 02 and 03).
+- **Access policy:** Who can access which capabilities, OAuth/MCP scopes, token lifetimes, and revocation (added by Mode 04).
+- **Business policy:** What operations are permitted under what rules (identical across all four modes).
+
 Prices, stock counts, product classifications, fulfilment eligibility, approvals, and verified payment status never live under model control. Traditional shopping (Mode 01) bypasses the inference layer completely.
 
 ```text
@@ -152,16 +158,59 @@ Local Ollama candidates available for development and benchmarking:
 
 Benchmark candidate models on identical synthetic scenarios before picking Wikisha's default profile.
 
-### Mode Boundaries
+### Mode Execution Budgets and Boundaries (Experimental Starting Defaults)
 
-- **Mode 02 (Wikisha AI):** Company-managed local inference with a **secured cloud fallback** strictly as an availability safeguard so visitors and judges have uninterrupted, key-free access throughout judging (11–19 Jan 2027). Rate-limit Mode 02 and keep Modes 01 and 03 fully independent if Mode 02 is throttled or down. Never expose an unauthenticated local Ollama instance to the internet; do not assume Otari credits are guaranteed.
+The numerical limits below are starting test defaults, not finalized production limits. Final values will be set from actual benchmarks, security tests, and hosting capacity.
+
+| Parameter | Mode 02 (Wikisha AI) | Mode 03 (Personal AI BYOK/BYOM) |
+|---|---|---|
+| Inference provider | Company-managed Ollama + secured cloud fallback | User-selected compatible provider or local endpoint |
+| Input modality | Text initially | Enabled per tested model capability |
+| Context window | 8,192 tokens | Model-dependent, capped by runtime |
+| Max output per call | 1,024 tokens | Up to 4,096 tokens |
+| Max iterations per request | 5 | Up to 12 |
+| Max tool calls per request | 10 | Up to 25 |
+| Composition depth | 2 | Up to 3 |
+| Concurrency | 1 to 2 per session | Bounded by backend rate limits |
+| Execution timeout | 90 seconds | Up to 180 seconds |
+| Peer composition | Approved peers only | Supported with user consent |
+
+- **Mode 02 (Wikisha AI):** Company-managed local inference with a secured cloud fallback strictly as an availability safeguard so visitors and judges have uninterrupted, key-free access throughout judging (11 to 19 Jan 2027). Rate-limit Mode 02 and keep Modes 01 and 03 fully independent if Mode 02 is throttled or down. Never expose an unauthenticated local Ollama instance to the internet; Otari credits are not guaranteed.
 - **Mode 03 (Personal AI BYOK/BYOM):** Configured on `AI settings`. Runs inside Wikisha's browser runtime. Keep user API keys strictly client-side in the caller origin, forward only to the selected provider/router (or an explicitly authorized same-origin proxy), and never expose keys to peers, prompts, URLs, logs, or manifests. Local BYOM depends on browser CORS and HTTPS mixed-content rules.
-- **Mode 04 (External AI):** External applications and peer websites run under their own inference policy. Prove Mode 04 first with an independent peer agentic site calling Wikisha's published network plus read-only discovery over HTTP/MCP; treat full OAuth write authorization as a post-conformance stretch.
+- **Mode 04 (External AI):** Supports two interoperability paths: peer agentic websites (executing Wikisha's published network in the caller's browser) and standalone AI applications (invoking exposed capabilities via remote MCP where supported). Prove Mode 04 first with an independent peer site plus read-only HTTP/MCP discovery; treat full OAuth external write authorization as a post-conformance stretch. Initial protected-access targets: 15-minute access token lifetime, customer-controlled revocation, explicit per-operation scopes (`catalogue:read`, `inventory:read`, `services:read`, `fulfilment:read`, `cart:read`, `cart:write`, `orders:read`, `orders:create`, `payments:initiate`, `review:request`), and strict MCP token validation against intended resource (audience), expiry, and granted scopes. Administrative and `/staff/review` permissions are never granted to customer AI connections.
 
-## 7. Security, Payments, and Clinical Safeguards
+## 7. Enforcement Layers, Error Contract, and Safeguards
 
-- **M-Pesa Daraja (sandbox):** Hold API credentials strictly server-side. Require explicit customer quote confirmation before STK push. Verify payment outcomes from Daraja callbacks and status queries rather than client claims or LLM output. Persist idempotency keys and never auto-retry ambiguous payment timeouts.
-- **Access and injection controls:** Enforce server-side RBAC, session/object ownership, JSON Schema validation, TLS, least-privilege CORS, rate limits, and explicit cross-origin peer consent. Treat catalogue text, peer responses, and user inputs as untrusted data, never executable instructions.
+Frontend controls and published agent instructions are never security boundaries. Restrictions are enforced across six layers:
+
+1. **Frontend:** Available controls, supported model selection, and clear user-facing validation.
+2. **Agent runtime:** Context caps, iteration/tool budgets, execution timeouts, schema validation, and peer consent.
+3. **Inference gateway:** Model compatibility checks, concurrency caps, resource protection, and rate limiting.
+4. **Business API:** Authentication, RBAC/scope checks, authoritative pricing/stock/fulfilment rules, and transaction validation.
+5. **Database:** Referential integrity, ownership constraints, uniqueness, and atomic state transitions.
+6. **Professional review:** Qualified staff decisions on `/staff/review` for regulated products.
+
+### Standardized Error Codes
+
+All four modes return consistent structured business and runtime error codes so both the web UI and agents can surface valid next steps:
+
+| Error code | Meaning |
+|---|---|
+| `MODEL_UNAVAILABLE` | Selected inference model or fallback is unreachable |
+| `MODEL_INCOMPATIBLE` | Selected model lacks required tool-calling or output capabilities |
+| `INVALID_PROVIDER_KEY` | Provider rejected user-supplied credentials |
+| `CONTEXT_LIMIT_EXCEEDED` | Request exceeds configured context budget |
+| `EXECUTION_LIMIT_REACHED` | Agent hit iteration, tool-call, depth, or timeout budget |
+| `INSUFFICIENT_PERMISSION` | Caller lacks required session, role, or external scope |
+| `STOCK_UNAVAILABLE` | Requested quantity exceeds available inventory |
+| `PROFESSIONAL_REVIEW_REQUIRED` | Regulated item requires qualified staff approval on `/staff/review` |
+| `DELIVERY_OUT_OF_COVERAGE` | Customer location is outside supported Nairobi delivery coverage |
+| `PAYMENT_STATUS_UNKNOWN` | Payment outcome is ambiguous and must be reconciled before retrying |
+
+### Payments, Security, and Clinical Boundaries
+
+- **M-Pesa Daraja (sandbox):** Hold API credentials strictly server-side. Require explicit customer quote confirmation before STK push. Verify payment outcomes from Daraja callbacks and status queries rather than client claims or LLM output. Persist idempotency keys and reconcile `PAYMENT_STATUS_UNKNOWN` before retrying.
+- **Access and injection controls:** Enforce server-side RBAC, session/object ownership, JSON Schema validation, TLS, least-privilege CORS, rate limits, and explicit cross-origin peer consent. Treat catalogue text, peer responses, and user inputs as untrusted data, never executable instructions. Published agent instructions are public and must never contain secrets.
 - **Clinical boundary:** Block autonomous diagnosing, prescribing, dosing advice, or dispensing overrides. Use only synthetic data during the hackathon; real patient records require ODPC/PPB/VMD compliance review before collection.
 
 ## 8. Evaluation Plan

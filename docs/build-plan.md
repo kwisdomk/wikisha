@@ -146,5 +146,9 @@ Judging has two stages: Stage 1 is pass/fail Open Agentic Web conformance; Stage
 - Agentify Website skill: https://github.com/cognizant-ai-labs/agentic-web/tree/main/skills/agentify-website
 - Pizza reference example: https://github.com/cognizant-ai-labs/agentic-web/tree/main/examples/marrow_point_pizza_agentified
 - Safaricom Daraja: https://developer.safaricom.co.ke/
+- Model Context Protocol (MCP) specification: https://modelcontextprotocol.io/specification
+- Ollama documentation: https://docs.ollama.com/
+- OWASP Top 10 for LLM Applications: https://genai.owasp.org/llm-top-10/
+- MDN Web Security: https://developer.mozilla.org/en-US/docs/Web/Security
 - Mozilla Otari (optional): https://otari.ai/
 - NANDA Index (optional): https://nandaindex.org/
