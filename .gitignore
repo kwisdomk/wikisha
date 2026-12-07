@@ -3,6 +3,7 @@ references/agentic-web/
 
 # Local third-party visual inspiration (never commit copyrighted mockups)
 references/inspiration/
+*.zip
 
 # Secrets and local environment files
 .env
