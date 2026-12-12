@@ -23,6 +23,8 @@ export class BusinessCatalogue {
       if (!stock) throw new Error("Product has no inventory record");
       products.push({
         ...row,
+        classification: row.regulatoryClass === "PHS" ? "pharmacist_supervised"
+          : row.regulatoryClass === "CTL" ? "controlled" : row.classification,
         activeIngredients: typeof row.activeIngredients === "string"
           ? JSON.parse(row.activeIngredients) : row.activeIngredients,
         synthetic: Boolean(row.synthetic),

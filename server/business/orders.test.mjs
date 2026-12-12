@@ -29,6 +29,22 @@ test("InnoDB order and staff review share prices, stock, ownership and audit", a
   try {
     const customer = (await req("GET", "/api/session")).cookie;
     const stranger = (await req("GET", "/api/session")).cookie;
+    const supervisedId = "hum-cetirizine-10";
+    const product = await req("GET", `/api/catalogue/product?id=${supervisedId}`);
+    assert.equal(product.body.product.regulatoryClass, "PHS");
+    assert.equal(product.body.product.requiresReview, true);
+    assert.equal(product.body.product.classification, "pharmacist_supervised");
+    const supervisedItems = [{ id: supervisedId, quantity: 1 }];
+    const supervisedDraft = { customerName: "Demo Customer", contactPhone: "+254700000000" };
+    const supervisedQuote = (await req("POST", "/api/checkout/quote", {
+      items: supervisedItems, draft: supervisedDraft,
+    }, customer)).body;
+    assert.equal(supervisedQuote.requiresProfessionalReview, true);
+    const supervised = await req("POST", "/api/orders", {
+      items: supervisedItems, draft: supervisedDraft, terms: quoteTerms(supervisedQuote), attempt: randomUUID(),
+    }, customer);
+    assert.equal(supervised.body.order.status, "pending_review");
+
     const items = [{ id: "hum-amoxicillin-500", quantity: 1 }];
     const draft = { customerName: "Demo Customer", contactPhone: "+254700000000", reviewNote: "Synthetic reference" };
     const initialStock = await getStock(items[0].id);
@@ -66,6 +82,9 @@ test("InnoDB order and staff review share prices, stock, ownership and audit", a
     assert.equal(expired.body.order.reviewStatus, "expired");
     assert.equal(await getStock(items[0].id), initialStock);
 
+    const controlledDetails = await req("GET", "/api/catalogue/product?id=controlled-placeholder");
+    assert.equal(controlledDetails.body.product.classification, "controlled");
+    assert.equal(controlledDetails.body.product.requiresReview, true);
     const id = "controlled-placeholder";
     const [prior] = await pool.execute("SELECT available FROM inventory WHERE product_id = ?", [id]);
     await pool.execute("UPDATE inventory SET available = 1 WHERE product_id = ?", [id]);

@@ -59,7 +59,7 @@ class WikishaSiteActions {
           },
           classification: {
             type: "string",
-            enum: ["otc", "regulated", "regulated_human_ppb", "regulated_vet_vmd", "personal_care", "supplement", "refreshment"],
+            enum: ["otc", "regulated", "pharmacist_supervised", "controlled", "regulated_human_ppb", "regulated_vet_vmd", "personal_care", "supplement", "refreshment"],
             description: "Optional regulatory classification filter.",
           },
           inStockOnly: { type: "boolean", description: "When true, return only items with stock > 0." },

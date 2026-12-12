@@ -436,7 +436,7 @@ export class WikishaUI {
         el("div", { class: "visual-top" }, [
           el("span", {
             class: `badge ${p.requiresReview ? "badge-review" : "badge-ok"}`,
-            text: p.requiresReview ? `${p.regulator} Review` : p.classificationLabel.split(" · ")[0],
+            text: p.requiresReview ? `${p.regulator || "Staff"} Review` : p.classificationLabel.split(" · ")[0],
           }),
           el("span", {
             class: `stock-dot ${p.inStock ? "in-stock" : "out-stock"}`,
@@ -726,7 +726,7 @@ export class WikishaUI {
           ]),
           p.requiresReview
             ? el("div", { class: "notice notice-review" }, [
-                el("strong", { text: `${p.regulator} Regulated Item: ` }),
+                el("strong", { text: `${p.regulator || "Staff"} Review Required: ` }),
                 `Requires ${p.reviewRole} approval on /staff/review prior to payment and in-person handover. Doorstep delivery disabled.`,
               ])
             : el("div", { class: "notice notice-ok", text: "Eligible for Store Collection, Nairobi Pickup Points, and supported Nairobi Doorstep Delivery." }),
@@ -962,9 +962,9 @@ export class WikishaUI {
                   }),
                 ]),
               ]),
-              cart.requiresProfessionalReview
+              cart.requiresPrescription
                 ? el("label", { class: "field-label" }, [
-                    "Prescription / Veterinary Reference Note (Required for Regulated Items)",
+                    "Prescription / Veterinary Reference Note (Required)",
                     el("textarea", {
                       class: "input",
                       rows: 3,

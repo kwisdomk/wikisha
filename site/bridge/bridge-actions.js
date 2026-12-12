@@ -40,7 +40,7 @@ class WikishaBridgeActions {
           },
           classification: {
             type: "string",
-            enum: ["otc", "regulated", "regulated_human_ppb", "regulated_vet_vmd", "personal_care", "supplement", "refreshment"],
+            enum: ["otc", "regulated", "pharmacist_supervised", "controlled", "regulated_human_ppb", "regulated_vet_vmd", "personal_care", "supplement", "refreshment"],
           },
           inStockOnly: { type: "boolean" },
         },

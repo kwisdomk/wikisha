@@ -25,11 +25,7 @@ export class BusinessOrders {
   async loadCart(items, connection) {
     const store = new WikishaStore(null);
     const products = await this.catalogue.snapshot(connection);
-    // Map the new supervision class onto the existing review rule in the shared domain engine.
-    store.setProducts(products.map((product) =>
-      product.regulatoryClass === "PHS" && product.classification === "otc"
-        ? { ...product, classification: "regulated_human_ppb" } : product
-    ));
+    store.setProducts(products);
     for (const item of items) {
       const result = store.manageCart({ operation: "add", productId: item.id, quantity: item.quantity });
       if (!result.ok) return result;

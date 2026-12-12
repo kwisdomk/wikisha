@@ -198,6 +198,8 @@ export class WikishaStore extends Catalogue {
         classification: product.classification,
         classificationLabel: cls.label,
         requiresReview: cls.requiresReview,
+        requiresPrescription: Boolean(cls.requiresPrescription),
+        pickupPointAllowed: cls.pickupPointAllowed,
         reviewRole: cls.reviewRole || null,
         unitPriceKes: product.priceKes,
         quantity,
@@ -219,6 +221,7 @@ export class WikishaStore extends Catalogue {
       itemCount: totalCount,
       subtotalKes,
       requiresProfessionalReview: regulatedItems.length > 0,
+      requiresPrescription: items.some((item) => item.requiresPrescription),
       regulatedItems,
       items,
     };
@@ -313,12 +316,13 @@ export class WikishaStore extends Catalogue {
   getFulfilmentOptions({ method = "", location = "", pickupPointId = "" } = {}) {
     const cart = this.getCartState();
     const hasRegulated = cart.requiresProfessionalReview;
+    const counterOnly = cart.items.some((item) => !item.pickupPointAllowed);
     const loc = String(location || "").trim();
     const locLower = loc.toLowerCase();
 
     const baseOptions = {
       storeCollection: FULFILMENT_CONFIG.storeCollection,
-      pickupPoints: FULFILMENT_CONFIG.pickupPoints,
+      pickupPoints: counterOnly ? [] : FULFILMENT_CONFIG.pickupPoints,
       deliveryZones: FULFILMENT_CONFIG.deliveryZones.map(({ id, name, feeKes, eta }) => ({
         id,
         name,
@@ -332,9 +336,11 @@ export class WikishaStore extends Catalogue {
         ok: true,
         available: true,
         requiresProfessionalReview: hasRegulated,
-        regulatedDeliveryRestriction: hasRegulated
-          ? "Cart contains regulated item(s): doorstep delivery is disabled; use Store Collection or a Nairobi Pickup Point after staff review."
-          : null,
+        regulatedDeliveryRestriction: counterOnly
+          ? "Cart contains an item requiring counter collection after staff review."
+          : hasRegulated
+            ? "Cart contains item(s) requiring staff review; doorstep delivery is unavailable."
+            : null,
         options: baseOptions,
       };
     }
@@ -355,6 +361,14 @@ export class WikishaStore extends Catalogue {
     }
 
     if (normalizedMethod === "pickup_point") {
+      if (counterOnly) {
+        return {
+          ok: false,
+          available: false,
+          error: { code: "COUNTER_COLLECTION_ONLY", message: "This item must be collected at the counter." },
+          alternatives: ["store_collection"],
+        };
+      }
       const point =
         FULFILMENT_CONFIG.pickupPoints.find((p) => p.id === pickupPointId) ||
         (locLower
@@ -390,6 +404,14 @@ export class WikishaStore extends Catalogue {
     }
 
     if (normalizedMethod === "doorstep_delivery") {
+      if (counterOnly) {
+        return {
+          ok: false,
+          available: false,
+          error: { code: "COUNTER_COLLECTION_ONLY", message: "This item must be collected at the counter." },
+          alternatives: ["store_collection"],
+        };
+      }
       if (hasRegulated) {
         return {
           ok: false,
@@ -399,7 +421,7 @@ export class WikishaStore extends Catalogue {
             message:
               "Doorstep delivery is unavailable for regulated items requiring pharmacist or veterinary review. Choose Store Collection or a Nairobi Pickup Point.",
           },
-          alternatives: ["store_collection", "pickup_point"],
+          alternatives: counterOnly ? ["store_collection"] : ["store_collection", "pickup_point"],
         };
       }
       if (!locLower) {
@@ -585,7 +607,7 @@ export class WikishaStore extends Catalogue {
     if (!quote.ok) return quote;
 
     const cleanReviewNote = String(reviewNote || "").trim();
-    if (quote.requiresProfessionalReview && !cleanReviewNote) {
+    if (cart.requiresPrescription && !cleanReviewNote) {
       return {
         ok: false,
         code: "PROFESSIONAL_REVIEW_REQUIRED",

@@ -274,3 +274,27 @@ test("Faith's regulated basket and Daniel's general basket follow fulfilment rul
   assert.equal(quote.fulfilmentFeeKes, 350);
   assert.equal(quote.totalKes, 850);
 });
+
+
+test("synthetic supervised and controlled classifications enforce their fulfilment and review rules", () => {
+  const store = App.resetForTests();
+  const products = store.products.map((p) =>
+    p.id === "hum-cetirizine-10" ? { ...p, classification: "pharmacist_supervised" }
+      : p.id === "hum-amoxicillin-500" ? { ...p, classification: "controlled" }
+        : p
+  );
+  store.setProducts(products);
+  store.manageCart({ operation: "add", productId: "hum-cetirizine-10", quantity: 1 });
+  assert.equal(store.getCartState().requiresProfessionalReview, true);
+  assert.equal(store.getCartState().requiresPrescription, false);
+  assert.equal(store.validateOrderDraft({ customerName: "Demo", contactPhone: "+254700000000" }).ok, true);
+  assert.equal(store.getFulfilmentOptions({ method: "doorstep_delivery", location: "Kilimani" }).available, false);
+  store.manageCart({ operation: "clear" });
+  store.manageCart({ operation: "add", productId: "hum-amoxicillin-500", quantity: 1 });
+  const pickup = store.getFulfilmentOptions({ method: "pickup_point", pickupPointId: "pp-thika-rd-trm" });
+  assert.equal(pickup.error.code, "COUNTER_COLLECTION_ONLY");
+  assert.deepEqual(pickup.alternatives, ["store_collection"]);
+  assert.equal(store.getFulfilmentOptions({ method: "doorstep_delivery", location: "Kilimani" }).error.code, "COUNTER_COLLECTION_ONLY");
+  assert.deepEqual(store.getFulfilmentOptions().options.pickupPoints, []);
+  assert.equal(store.getCartState().requiresPrescription, true);
+});
