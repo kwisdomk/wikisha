@@ -10,8 +10,8 @@ export class BusinessCatalogue {
     this.pos = new MockPos(pool);
   }
 
-  async snapshot() {
-    const [rows] = await this.pool.query(`SELECT p.product_id AS id, p.sku, p.name,
+  async snapshot(connection = this.pool) {
+    const [rows] = await connection.query(`SELECT p.product_id AS id, p.sku, p.name,
       p.active_ingredients AS activeIngredients, p.strength, p.dosage_form AS dosageForm,
       p.pack_size AS packSize, p.category, p.regulatory_class AS regulatoryClass,
       p.legacy_classification AS classification, p.price_kes AS priceKes, p.synthetic,
@@ -19,7 +19,7 @@ export class BusinessCatalogue {
       FROM products p ORDER BY p.sku`);
     const products = [];
     for (const row of rows) {
-      const stock = await this.pos.getStock(row.id);
+      const stock = await this.pos.getStock(row.id, connection);
       if (!stock) throw new Error("Product has no inventory record");
       products.push({
         ...row,

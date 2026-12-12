@@ -44,3 +44,8 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Local reference screenshots; may contain private information.
+/aws.png
+/m.png
+/subjectcondition[[]attern.png

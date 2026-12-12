@@ -19,9 +19,9 @@ Customers can shop with no AI, use a built-in assistant, bring their own model, 
 
 ### A Kenyan example
 
-Wanjiru works in Westlands, Nairobi. Her father in Kasarani takes a monthly prescription blood pressure medicine. Each month someone has to find a pharmacy that has it in stock, check the price, bring or photograph the prescription, pay, and collect. Calls go unanswered, a pharmacy turns out to be out of stock after a trip, and it is hard to tell whether an unfamiliar seller is legitimate. A general AI assistant can understand "find my father's medicine," but it cannot see any pharmacy's live stock, prices or rules, and it must not decide on prescriptions.
+Faith Chebet works in Westlands, Nairobi, and lives in Ruiru. Her 64-year-old father takes a monthly prescription blood pressure medicine. Each month someone has to find a pharmacy that has it in stock, check the price, bring or photograph the prescription, pay, and collect. Calls go unanswered, a pharmacy turns out to be out of stock after a trip, and it is hard to tell whether an unfamiliar seller is legitimate. A general AI assistant can understand "find my father's medicine," but it cannot see any pharmacy's live stock, prices or rules, and it must not decide on prescriptions.
 
-With Wikisha, Wanjiru (or her AI) finds the item, checks live stock and price, submits the prescription once, waits for a pharmacist's decision, pays by M-Pesa, and collects at the counter or an eligible pickup point near her father. Later refills reuse the approved prescription record within its limits.
+With Wikisha, Faith (or her AI) finds the item, checks live stock and price, submits the prescription once, waits for a pharmacist's decision, pays by M-Pesa, and collects at the Roysambu/Thika Road pickup point on her commute home, or at the counter. A second persona, Daniel Mutua in Kilimani, buys general items for doorstep delivery; see [STORY.md](../STORY.md). Later refills reuse the approved prescription record within its limits.
 
 ### Impact we will measure (not assume)
 

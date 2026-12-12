@@ -87,7 +87,7 @@ test("bridge-actions exposes strictly public read-only actions and never cart, o
 });
 
 test("synthetic Nairobi catalogue has 30 items across all 5 categories, PPB/VMD regulated items, and services", () => {
-  assert.equal(PRODUCTS.length, 30);
+  assert.equal(PRODUCTS.length, 33);
   assert.equal(CATEGORIES.length, 5);
   assert.ok(SERVICES.length >= 4);
 
@@ -261,6 +261,7 @@ test("Faith's regulated basket and Daniel's general basket follow fulfilment rul
   }
   assert.equal(faith.getCheckoutQuote({ method: "store_collection" }).requiresProfessionalReview, true);
   assert.equal(faith.getFulfilmentOptions({ method: "pickup_point", location: "Ruiru" }).available, false);
+  assert.equal(faith.getFulfilmentOptions({ method: "pickup_point", location: "Roysambu" }).available, true);
   assert.equal(faith.getFulfilmentOptions({ method: "doorstep_delivery", location: "Kilimani" }).available, false);
 
   const daniel = App.resetForTests();

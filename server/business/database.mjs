@@ -78,6 +78,14 @@ export async function migrate(pool) {
           throw error;
         }
       }
+      const [ordersVersion] = await connection.execute("SELECT version FROM schema_migrations WHERE version = ?", ["004_orders"]);
+      if (!ordersVersion.length) {
+        const migration = await readFile(new URL("./migrations/004_orders.sql", import.meta.url), "utf8");
+        for (const statement of migration.split(";").map((part) => part.trim()).filter(Boolean)) {
+          await connection.query(statement);
+        }
+        await connection.execute("INSERT INTO schema_migrations (version) VALUES (?)", ["004_orders"]);
+      }
     } finally {
       await connection.query("SELECT RELEASE_LOCK('wikisha_migrations')");
     }

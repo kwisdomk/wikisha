@@ -32,7 +32,7 @@ test("catalogue API reads saved prices and stock after seeding again", async (t)
   const get = (path) => fetch(base + path);
 
   const all = await (await get("/api/catalogue")).json();
-  assert.equal(all.count, 30);
+  assert.equal(all.count, 33);
   assert.equal(all.products.find((product) => product.id === id).sku, "MED1546");
   assert.equal((await (await get("/api/catalogue?query=WK-HUM-001")).json()).products[0].sku, "MED1546");
   assert.equal((await (await get("/api/catalogue?query=MED0001")).json()).products[0].sku, "MED1546");

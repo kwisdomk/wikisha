@@ -10,9 +10,41 @@ import { catalogueRequest } from "./catalogue-client.js";
 import { readOrders, submitCheckout } from "./checkout-client.js";
 import { useCatalogueApi } from "./catalogue-mode.js";
 import { STORE_INFO, CATEGORIES, FULFILMENT_CONFIG } from "./data/catalog.js";
+import { PRODUCT_IMAGES } from "./data/product-images.js";
 
 function formatKes(amount) {
   return `KES ${Number(amount || 0).toLocaleString("en-KE")}`;
+}
+
+// Pack tile: text stand-in for a pack image. Strength and pack size are shown large
+// so look-alike variants (e.g. Losartan 50 vs 100) are never visually identical.
+const STRENGTH_RE = /\d+(?:[.,/]\d+)*(?:\s*\/\s*\d+(?:\.\d+)?)?\s?(?:mg|mcg|g|ml|l|iu|%)\b/i;
+
+function packTile(p, size) {
+  const strength = (p.name.match(STRENGTH_RE) || [""])[0].replace(/\s+/g, " ");
+  let shortName = p.name.replace(/\s*\([^)]*\)\s*$/, "");
+  if (strength) shortName = shortName.replace(strength, "").replace(/\s{2,}/g, " ").trim();
+  return el("div", { class: `pack-tile pack-${size}`, "aria-hidden": "true" }, [
+    el("span", { class: "pack-name", text: shortName }),
+    strength ? el("span", { class: "pack-strength", text: strength }) : null,
+    p.packSize ? el("span", { class: "pack-size", text: p.packSize }) : null,
+  ]);
+}
+
+function productMedia(p, size = "card") {
+  const image = PRODUCT_IMAGES[p.id];
+  if (!image) return packTile(p, size);
+  const img = el("img", {
+    class: `pack-img pack-${size}`,
+    src: image.src,
+    alt: image.alt || p.name,
+    loading: "lazy",
+    decoding: "async",
+    width: size === "detail" ? 320 : 120,
+    height: size === "detail" ? 320 : 120,
+  });
+  img.addEventListener("error", () => img.replaceWith(packTile(p, size)), { once: true });
+  return img;
 }
 
 function el(tag, attrs = {}, children = []) {
@@ -411,7 +443,7 @@ export class WikishaUI {
             text: p.inStock ? `${p.stock} left` : "Out of stock",
           }),
         ]),
-        el("div", { class: "visual-emblem" }, [categoryIcon(p.category, 24)]),
+        el("div", { class: "visual-emblem" }, [productMedia(p, "card")]),
       ]),
       el("div", { class: "product-body" }, [
         el("div", { class: "mono muted-xs", text: `${p.sku} · ${p.packSize}` }),
@@ -673,6 +705,7 @@ export class WikishaUI {
             el("span", { class: `badge ${p.requiresReview ? "badge-review" : "badge-ok"}`, text: p.classificationLabel }),
             el("span", { class: "mono muted-xs", text: `${p.sku} · ${p.packSize}` }),
           ]),
+          el("div", { class: `detail-media ${p.requiresReview ? "is-regulated" : ""}` }, [productMedia(p, "detail")]),
           el("h1", { text: p.name }),
           el("p", { class: "lead", text: p.summary }),
           el("p", { class: "muted-sm", text: p.details }),

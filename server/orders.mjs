@@ -31,7 +31,7 @@ function fail(code, reason) {
   return { ok: false, code, reason };
 }
 
-function draftFrom(body) {
+export function draftFrom(body) {
   if (!body || !Array.isArray(body.items) || body.items.length > 50 || !body.draft) return null;
   const draft = {};
   for (const [name, limit] of Object.entries(draftFields)) {
