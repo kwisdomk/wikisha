@@ -17,7 +17,7 @@ test("InnoDB catalogue and POS preserve data and enforce atomic reservations", a
     assert.equal(engines.length, 3);
     assert.ok(engines.every((row) => row.ENGINE === "InnoDB"));
     const [rows] = await pool.query("SELECT COUNT(*) AS count FROM products");
-    assert.equal(rows[0].count, 31);
+    assert.equal(rows[0].count, 34);
     const faith = await api.inject({ method: "GET", url: "/api/catalogue?query=Losartan%2FHCTZ" });
     const found = faith.json();
     assert.equal(found.count, 3);

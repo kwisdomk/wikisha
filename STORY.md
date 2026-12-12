@@ -42,7 +42,7 @@ He already knows what he wants:
 | ---------------------- | -------------- |
 | Oral rehydration salts | 10-sachet pack |
 | Bottled water          | 1 litre        |
-| Energy drink           | 1 can          |
+| Energy drink           | 1 pack         |
 
 Daniel wants a straightforward purchase without unnecessary questions or delays.
 

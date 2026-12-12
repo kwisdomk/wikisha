@@ -20,7 +20,7 @@ Designed around the Kenyan healthcare context, Wikisha combines conventional e-c
 Wikisha is designed around two fictional Nairobi customers:
 
 - **Faith Chebet** (Westlands to Ruiru) manages her 64-year-old father's monthly blood pressure refill (Losartan/HCTZ 50/12.5 mg — 30 tablets, Amlodipine 5 mg — 30 tablets) plus plain Paracetamol 500 mg. She needs exact variant matching from look-alike packs, mandatory pharmacist approval, and collection at the Roysambu/Thika Road pickup point on her commute home (or counter handover).
-- **Daniel Mutua** (Kilimani) is recovering at home from a stomach bug and wants everyday OTC essentials (ORS 10-sachet pack, 1 L bottled water, an energy drink). He does not need a diagnosis or a pharmacist sign-off—just fast stock confirmation, Kilimani delivery eligibility, and checkout.
+- **Daniel Mutua** (Kilimani) is recovering at home from a stomach bug and wants everyday OTC essentials (ORS 10-sachet pack, 1 L bottled water, one pack of energy drink). He does not need a diagnosis or a pharmacist sign-off—just fast stock confirmation, Kilimani delivery eligibility, and checkout.
 
 | | Faith | Daniel |
 |---|---|---|
@@ -77,7 +77,18 @@ Wikisha is being developed for the Open Agentic Web Challenge, exploring how reg
 
 ## Project Status
 
-Wikisha is a development prototype using synthetic products and simulated pharmacy workflows. Local SQLite checkout and staff review are implemented; payment verification, public deployment and complete agent journeys remain in progress. It is not a licensed pharmacy, medical advisory service, or live pharmaceutical retailer.
+Wikisha is a working local prototype using synthetic products and simulated pharmacy workflows. The frontend and SQLite-backed shopping flow are further along than the InnoDB and AI integrations. It is not a licensed pharmacy, medical advisory service, or live pharmaceutical retailer.
+
+| Layer | Current status | What remains |
+|---|---|---|
+| **Frontend** | Storefront, search, product details, cart, checkout, order views, staff review, AI settings, and text pack tiles are built locally. | Complete backend and AI integration, responsive and accessibility verification, and visual polish. Product photos are not assigned. |
+| **Backend** | SQLite-backed shopping and simulated review work locally. A separate InnoDB Business API has catalogue, order, stock reservation, and review code. | Complete integration, production-ready authentication and safeguards, prescription workflows, payment verification, and deployment. |
+| **Database** | SQLite persists the local storefront catalogue and orders. InnoDB schemas, migrations, synthetic fixtures, and an import tool exist. | Consolidate the two paths, validate migration and integration, and establish recovery and operating procedures. |
+| **AI layer** | Agent manifest, network files, browser runtime, tool definitions, BYOK settings, and read-only discovery components exist. | Verify a real provider and tool calls end to end, managed inference and fallback, an independent external agent, and public conformance. |
+
+On 12 December 2026, **14 of 14 standard local tests passed**. In a disposable MariaDB run, **all three Business API integration tests passed** after updating the catalogue count for the added energy-drink variants. These checks do not establish that a real AI provider, public deployment, or payment processing works.
+
+Faith's complete prescription-to-collection journey and Daniel's complete purchase-and-payment journey remain unverified end to end.
 
 - Customer narrative: [STORY.md](STORY.md)
 - Technical documentation: [docs/](docs/)
