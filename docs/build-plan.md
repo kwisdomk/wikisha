@@ -1,6 +1,18 @@
 # Wikisha Build and Submission Plan
 
-**Updated:** 2026-12-06 | **Status:** Pre-implementation | **Repository:** https://github.com/kwisdomk/wikisha (Apache-2.0)
+**Updated:** 2026-12-12 | **Status:** Week 1 local conformance verified | **Repository:** https://github.com/kwisdomk/wikisha (Apache-2.0)
+
+## 0. Direction Update (Brief v0.5.1, 12 Dec)
+
+[product-brief.md](product-brief.md) is now the target. The schedule below stays as it is. These are the deltas to fold in as each week's work happens, not rewrites up front:
+
+- **Catalogue:** grow from ~20 to 30–50 items tagged with one of four classes (`general`, `pharmacist_supervised`, `prescription_only`, `controlled`). Include the test cases: look-alike names, an out-of-stock item with an in-stock generic, and one controlled item.
+- **Stock:** put it behind a mock POS adapter (`get_stock`, `reserve`, `release`, `commit`, plus an `as_of` timestamp). Reserve at approval or payment start, not when an item is added to the cart.
+- **Order states:** use the brief's §5.3 sequence (clarification loop, approval expiry, `verified handover`, `closed`) in place of the 7-state list in Week 2.
+- **Tools:** add `submit_prescription`, `get_review_status` and `respond_to_clarification`. Approve, reject, second check and handover are staff-only. `initiate_payment` becomes a customer button in Modes 02/03 and is not model-callable.
+- **Errors:** add the §5.6 codes, using SUBJECT_CONDITION naming and per-language messages. Rename `DELIVERY_OUT_OF_COVERAGE` to fit the pattern (e.g. `DELIVERY_ZONE_UNSUPPORTED`).
+- **Modes:** Mode 03 (BYOK) is the primary AI path. Mode 02 is optional and rate-limited (to be reprioritised in section 1 once the backend exists).
+- **Demo second beat:** the controlled item refuses pickup-point collection.
 
 ## 1. Implementation Priority
 
@@ -40,11 +52,12 @@ Keep `https://wikisha.kwaix.dev` and Mode 02 inference online through **Tue 19 J
 ## 4. Five-Week Build Schedule (Dec 6 to Jan 8)
 
 ### Week 1 (Dec 6–12): Conformance-First Vertical Slice
-- [ ] Clone and pin `cognizant-ai-labs/agentic-web` into `references/agentic-web`; record the commit SHA and check upstream CSP and Trusted Types requirements.
-- [ ] Run `examples/marrow_point_pizza_agentified` locally and confirm preliminary reference commands (`build_network.mjs --check`, `check_partner.mjs`).
-- [ ] Adapt the example into Wikisha as a client-side routed SPA storefront (preserving Apache-2.0 headers and `NOTICE`), using muted lavender/black styling (`#D2CEE8`, `#E6E3F2`, `#161616`, `#FFFFFF`, `#205440`) and original/licensed assets.
-- [ ] Load ~20 synthetic Nairobi pharmacy, OTC, personal care, supplement, refreshment, and agrovet items.
-- [ ] Pass available reference checks and deploy publicly to `https://wikisha.kwaix.dev`.
+- [x] Clone and pin `cognizant-ai-labs/agentic-web` into `references/agentic-web`; record the commit SHA and check upstream CSP and Trusted Types requirements.
+- [x] Run `examples/marrow_point_pizza_agentified` locally and confirm preliminary reference commands (`build_network.mjs --check`, `check_partner.mjs`).
+- [x] Adapt the example into Wikisha as a client-side routed SPA storefront (preserving Apache-2.0 headers and `NOTICE`), using muted lavender/black styling (`#D2CEE8`, `#E6E3F2`, `#161616`, `#FFFFFF`, `#205440`) and original/licensed assets.
+- [x] Load ~20 synthetic Nairobi pharmacy, OTC, personal care, supplement, refreshment, and agrovet items.
+- [x] Pass the pinned upstream network-build and local partner-discovery checks.
+- [ ] Deploy publicly to `https://wikisha.kwaix.dev` and rerun conformance checks against the public site.
 
 ### Week 2 (Dec 13–19): Authoritative Small Backend
 - [ ] Stand up the backend API and datastore (candidate stack: Cloudflare Workers + D1 + Pages) for catalogue, pricing, and inventory.
@@ -66,6 +79,7 @@ Keep `https://wikisha.kwaix.dev` and Mode 02 inference online through **Tue 19 J
 
 ### Week 5 (Jan 3–8): Polish, Demo Video, and Submission
 - [ ] Polish responsive desktop/mobile UI, verify accessibility contrast, and test from a clean browser with no personal API keys.
+- [ ] Reduce visible interface copy by roughly 7–14% from the current baseline (about 70 down to 60–65). Tighten repetitive headings, explanations, and help text while preserving the visual richness, layout, and interaction controls. Keep necessary labels, validation, and transaction and review guidance.
 - [ ] Confirm compliance with the full official rules ([local snapshot](../references/open-agentic-web-official-rules-2026-12-06.txt) and [live rules](https://cognizant-agenticweb.devpost.com/rules)) and verify all Apache-2.0 attributions.
 - [ ] Record a public YouTube demo under 2 minutes (own voice narration, live browser execution, clear fictional/sandbox labels) and capture site screenshots.
 - [ ] Update the existing Devpost draft (`https://devpost.com/software/bizarrebazaar` -> **Wikisha**), populate required fields, submit by **8 Jan 2027**, and verify `Submitted` status.

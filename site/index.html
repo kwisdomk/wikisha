@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; require-trusted-types-for 'script'; trusted-types agentify-website">
+  <title>Wikisha — Open Agentic Nairobi Pharmacy Prototype</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/ui.js"></script>
+  <script type="module" src="/site.js"></script>
+</head>
+<body>
+  <header class="site-header store-header">
+    <div class="header-inner">
+      <a class="brand" href="/" data-route="/">
+        <img src="/favicon.svg" alt="">
+        <span>Wikisha</span>
+        <span class="badge badge-demo">Demo</span>
+      </a>
+
+      <button id="toggle-menu-btn" type="button" class="btn btn-outline menu-toggle" aria-controls="main-nav" aria-expanded="false">
+        Menu
+      </button>
+
+      <nav id="main-nav" class="main-nav" aria-label="Primary navigation">
+        <a href="/shop" data-route="/shop">Shop</a>
+        <a href="/services" data-route="/services">Services</a>
+        <a href="/orders" data-route="/orders">Orders</a>
+        <a href="/ai-settings" data-route="/ai-settings">AI Settings</a>
+        <a href="/about" data-route="/about">About &amp; Support</a>
+        <a href="/account" data-route="/account">Account</a>
+        <a href="/staff/review/">Staff Review</a>
+      </nav>
+
+      <form id="header-search-form" class="header-search" role="search">
+        <input id="header-search-input" type="search" aria-label="Search catalogue" placeholder="Search catalogue">
+      </form>
+
+      <div class="header-actions">
+        <button id="toggle-ai-btn" type="button" class="btn btn-accent" aria-expanded="false" aria-controls="assistant-shell">
+          Ask AI
+        </button>
+        <button id="toggle-cart-btn" type="button" class="btn btn-outline">
+          Cart (<span id="cart-count" class="mono">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div id="spa-view" aria-live="polite">
+      <section class="card">
+        <h1>Wikisha — Nairobi Pharmacy &amp; Agrovet Prototype</h1>
+        <p>Loading storefront catalogue…</p>
+      </section>
+    </div>
+  </main>
+
+  <div id="ai-backdrop" class="backdrop"></div>
+  <aside id="assistant-shell" class="ai-drawer" aria-labelledby="assistant-heading">
+    <div class="drawer-head">
+      <h2 id="assistant-heading">Wikisha AI</h2>
+      <button id="close-ai-btn" type="button" class="btn btn-outline">Close</button>
+    </div>
+    <div class="ai-drawer-body">
+      <p class="assistant-note">Your selected model provider receives your messages and the storefront data the assistant reads.</p>
+      <p id="assistant-status" class="status-banner" role="status">Connecting to the assistant…</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="cart-backdrop" class="backdrop"></div>
+  <aside id="cart-drawer" class="drawer" aria-label="Shopping cart">
+    <div class="drawer-head">
+      <h2>Shopping Cart</h2>
+      <button id="close-cart-btn" type="button" class="btn btn-outline">Close</button>
+    </div>
+    <div id="cart-drawer-body" class="drawer-body"></div>
+  </aside>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Wikisha (Fictional Prototype · Nairobi &amp; Supported Environs · Apache-2.0)</span>
+      <span>
+        <a href="/agent-manifest.json">Manifest</a> ·
+        <a href="/wikisha.network.json">Network JSON</a> ·
+        <a href="/staff/review/">Isolated /staff/review</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>

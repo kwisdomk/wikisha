@@ -2,6 +2,8 @@
 
 **Updated:** 2026-12-06 | **Status:** Pre-implementation
 
+> **Superseded in part:** [product-brief.md](product-brief.md) (v0.5.1, 12 Dec 2026) is the current direction and takes precedence where the two conflict.
+
 ## 1. Project Identity
 
 | Property | Value |

@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wikisha",
+      "front_man": "wikisha_assistant",
+      "aliases": [
+        "wikisha",
+        "wikisha_assistant"
+      ],
+      "url": "wikisha"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

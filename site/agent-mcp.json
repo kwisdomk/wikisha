@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "wikisha",
+  "front_man": "wikisha_assistant",
+  "available": false,
+  "reason": "Week 1 static conformance slice; authoritative backend and remote MCP endpoints connect in Weeks 2-4."
+}

@@ -3,6 +3,12 @@ Copyright 2026 Wisdom Kinoti (KWAIX)
 
 This product includes software developed by Wisdom Kinoti (KWAIX).
 
-Upstream open-source components adopted during implementation (such as
-elements from cognizant-ai-labs/agentic-web, licensed under Apache-2.0)
-will be attributed here alongside their retained copyright and license notices.
+Upstream open-source components:
+- cognizant-ai-labs/agentic-web (Apache License 2.0), pinned at commit
+  e56bedda9e6bd6df64532303e0faa45bf86a460e:
+  - site/runtime/ (copied verbatim from skills/agentify-website/runtime/,
+    which itself includes nsdeploy browser runtime under Apache-2.0; see
+    site/runtime/LICENSE.txt)
+  - site/chat-follow.js (copied from examples/marrow_point_pizza_agentified/)
+  - site/site.js, site/site-actions.js, site/bridge/bridge-actions.js,
+    and site/tests/ (adapted from skills/agentify-website/templates/)

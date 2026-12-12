@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wikisha · Staff Review</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/staff/review/review.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/"><img src="/favicon.svg" alt=""><span>Wikisha · Staff Review</span></a>
+      <div class="header-actions">
+        <span class="badge badge-demo">Demo</span>
+        <button id="sign-out" class="btn btn-outline" type="button" hidden>Sign out</button>
+        <a href="/" class="btn btn-outline">Storefront</a>
+      </div>
+    </div>
+  </header>
+  <main class="page-shell">
+    <div class="page-stack">
+      <div class="notice">Synthetic orders only. Review decisions are simulated.</div>
+      <section id="login-panel" class="card form-stack" hidden>
+        <h1>Staff sign in</h1>
+        <form id="login-form" class="form-stack">
+          <label class="field-label">Password
+            <input class="input" name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <button class="btn btn-primary" type="submit">Sign in</button>
+        </form>
+      </section>
+      <section id="queue-panel" class="card form-stack" hidden>
+        <div class="page-header-row">
+          <div><h1>Orders awaiting review</h1><p id="reviewer" class="muted-sm"></p></div>
+          <button id="refresh" class="btn btn-outline" type="button">Refresh</button>
+        </div>
+        <div id="queue-list" class="form-stack"></div>
+      </section>
+      <p id="status" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,90 @@
+{
+  "brand": "Wikisha Assistant",
+  "networks": [
+    {
+      "name": "wikisha",
+      "front_man": "wikisha_assistant",
+      "hocon": "./wikisha.network.json",
+      "description": "Search Wikisha's synthetic Nairobi pharmacy and agrovet catalogue, check stock, verify Nairobi fulfilment coverage, build your cart, and submit prototype orders.",
+      "tags": [
+        "agentified-website",
+        "pharmacy-prototype",
+        "nairobi",
+        "commerce"
+      ],
+      "sample_queries": [
+        "What OTC pain relief and oral rehydration items are currently in stock and what do they cost in KES?",
+        "Add two packs of Paracetamol 500mg and one Highland Natural Spring Water 500ml to my cart.",
+        "Can you deliver my cart to Mombasa, or what Nairobi pickup options are available?",
+        "Is Amoxicillin 500mg in stock, and can you approve it for doorstep delivery?",
+        "What pharmacy and veterinary counter services does Wikisha offer?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Runs Wikisha's page-local actions and exposes strictly public read-only catalogue/fulfilment actions via bridge/action-bridge.html."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wikisha",
+    "front_man": "wikisha_assistant",
+    "available": false,
+    "reason": "Week 1 static conformance slice; authoritative backend and remote MCP endpoints connect in Weeks 2-4."
+  },
+  "theme": {
+    "primary": "#161616"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wikisha",
+        "front_man": "wikisha_assistant",
+        "aliases": [
+          "wikisha",
+          "wikisha_assistant"
+        ],
+        "url": "wikisha"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_store_info",
+      "search_catalogue",
+      "get_product_details",
+      "check_availability",
+      "search_services",
+      "manage_cart",
+      "get_fulfilment_options",
+      "get_checkout_quote",
+      "request_professional_review",
+      "confirm_order",
+      "get_order_status",
+      "request_support"
+    ]
+  }
+}
